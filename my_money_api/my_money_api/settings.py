@@ -100,7 +100,7 @@ MPESA_CONSUMER_SECRET = "sZZIZ6ive232AroXuk7GPqWO0cIDgd4Wsd9C7SO4kLYE1CGTb3c0FW1
 MPESA_SHORTCODE = "174379"
 MPESA_PASSKEY = "bfb279f9aa9bdbcf158e97dd71a467cd2e0c893059b10f78e6b72ada1ed2c919"
 
-MPESA_CALLBACK_URL = "https://fa96-129-222-187-79.ngrok-free.app/api/mpesa/callback/"
+MPESA_CALLBACK_URL = "https://6427-197-237-30-221.ngrok-free.app/api/mpesa/callback/"
 
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases

@@ -115,3 +115,35 @@ class DepositView(APIView):
             "mpesa_response": response,
             "reference": reference
         })
+    
+from rest_framework.decorators import api_view, permission_classes
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def manual_confirm(request, checkout_id):
+    try:
+        transaction = Transaction.objects.get(mpesa_checkout_id=checkout_id)
+
+        # 🚨 Prevent double processing
+        if transaction.status == 'SUCCESS':
+            return Response({"message": "Already processed"})
+
+        amount = transaction.amount  # fallback if callback didn't send metadata
+
+        with db_transaction.atomic():
+            wallet = transaction.receiver.wallet
+            wallet.balance += amount
+            wallet.save()
+
+            transaction.status = 'SUCCESS'
+            transaction.save()
+
+        return Response({
+            "message": "Transaction manually confirmed",
+            "amount": amount
+        })
+
+    except Transaction.DoesNotExist:
+        return Response({"error": "Transaction not found"}, status=404)
+
+    except Exception as e:
+        return Response({"error": str(e)}, status=500)

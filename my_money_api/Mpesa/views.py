@@ -44,13 +44,13 @@ def mpesa_callback(request):
 
     try:
         callback = data['Body']['stkCallback']
-        result_code = callback['ResultCode']
+        result_code = int(callback['ResultCode'])
         checkout_id = callback['CheckoutRequestID']
 
-        # ✅ Find transaction using CheckoutRequestID
         transaction = Transaction.objects.get(mpesa_checkout_id=checkout_id)
 
         if result_code == 0:
+
             metadata = callback.get('CallbackMetadata', {}).get('Item', [])
 
             amount = 0
@@ -70,8 +70,11 @@ def mpesa_callback(request):
             transaction.status = 'FAILED'
             transaction.save()
 
+            print("Payment failed:", callback.get('ResultDesc'))
+
     except Transaction.DoesNotExist:
         print("Transaction not found for checkout ID")
+
     except Exception as e:
         print("Callback error:", e)
 
